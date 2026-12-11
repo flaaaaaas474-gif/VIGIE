@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VIGIE · Module de détection des obstructions</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="mark">S</div>
+    <div>
+      <h1>VIGIE <span>· module capteurs pour ouvrages d'assainissement</span></h1>
+      <p>Ultrasons · LiDAR 3D · Caméra IA · GNSS · Centrale inertielle · LoRaWAN — projet pilote ONAS</p>
+    </div>
+  </div>
+  <nav class="tabs">
+    <button class="tab on" data-tab="sim"><b>01</b> Simulation égout</button>
+    <button class="tab" data-tab="ana"><b>02</b> Anatomie du boîtier</button>
+    <button class="tab" data-tab="net"><b>03</b> Interconnexion</button>
+  </nav>
+</header>
+
+<main>
+<!-- ================= SIMULATION ================= -->
+<section id="sim" class="pane on">
+  <div class="simgrid">
+    <div class="col-main">
+      <div class="card stage">
+        <div class="cardhead">
+          <h2>Coupe longitudinale · collecteur 1,5 m · regard R‑14</h2>
+          <div class="legend">
+            <span><i style="background:var(--water)"></i>eau</span>
+            <span><i style="background:var(--lidar)"></i>points LiDAR</span>
+            <span><i style="background:var(--us)"></i>faisceau ultrason</span>
+            <span class="hint">Cliquez dans la canalisation pour choisir où placer l'obstruction</span>
+          </div>
+        </div>
+        <div class="canvaswrap" id="sewerWrap"><canvas id="sewer"></canvas>
+          <div class="hud" id="hud"></div>
+        </div>
+      </div>
+
+      <div class="row3">
+        <div class="card">
+          <div class="cardhead"><h3>Niveaux d'eau · ultrasons</h3><span class="sub" id="chartSub">60 dernières min</span></div>
+          <div class="chartwrap" id="chartWrap"><canvas id="chart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="cardhead"><h3>Perception 3D · nuage LiDAR</h3><span class="sub" id="lidarSub">—</span></div>
+          <div class="chartwrap" id="pcWrap"><canvas id="pc"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="cardhead"><h3>Caméra IR · classification IA</h3><span class="sub" id="camSub">en veille</span></div>
+          <div class="chartwrap" id="camWrap"><canvas id="cam"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card logcard">
+        <div class="cardhead"><h3>Journal du nœud</h3><span class="sub">horodatage synchronisé GNSS (PPS)</span></div>
+        <ol id="log"></ol>
+      </div>
+    </div>
+
+    <aside class="col-side">
+      <div class="card status" id="statusCard">
+        <div class="state" id="stateLabel">NORMAL</div>
+        <div class="statebar"><span data-s="0">Normal</span><span data-s="1">Vigilance</span><span data-s="2">Pré‑alerte</span><span data-s="3">Confirmation</span><span data-s="4">Alerte</span></div>
+        <div id="alertBox" class="alert hidden"></div>
+      </div>
+
+      <div class="card">
+        <div class="cardhead"><h3>Scénarios</h3></div>
+        <div class="btns">
+          <button data-scn="hiv">Hivernage : pluie + déchets</button>
+          <button data-scn="rain">Forte pluie seule (piège)</button>
+          <button data-scn="sand">Ensablement lent</button>
+          <button data-scn="down">Obstruction hors zone</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="cardhead"><h3>Conditions</h3><span class="sub" id="clock">J+0 00:00</span></div>
+        <label class="sl">Pluie <b id="rainV">0 mm/h</b><input type="range" id="rain" min="0" max="80" value="0"></label>
+        <label class="sl">Accélération du temps <b id="spdV">×30</b><input type="range" id="spd" min="1" max="120" value="30"></label>
+        <div class="place">Point d'obstruction : <b id="placeV">7,9 m</b></div>
+        <div class="btns two">
+          <button data-add="plastique">+ Déchets plastiques</button>
+          <button data-add="sable">+ Sable / limon</button>
+          <button data-add="volumineux">+ Objet volumineux</button>
+          <button data-add="sac">+ Sacs / textiles</button>
+        </div>
+        <div class="btns two">
+          <button id="clean" class="ok">Curage (intervention)</button>
+          <button id="camBtn">Déclencher caméra</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="cardhead"><h3>Capteurs actifs</h3><span class="sub">coupez‑en un pour voir son rôle</span></div>
+        <div id="toggles" class="toggles"></div>
+        <div class="quality">
+          <div class="qhead">Qualité de l'alerte produite</div>
+          <div id="qbars"></div>
+        </div>
+        <div class="energy" id="energy"></div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= ANATOMIE ================= -->
+<section id="ana" class="pane">
+  <div class="anagrid">
+    <div class="card">
+      <div class="cardhead"><h2>Vue éclatée · boîtier VIGIE et ses sondes</h2><span class="sub">survolez ou cliquez un composant</span></div>
+      <div class="svgwrap"><svg id="anaSvg" viewBox="0 0 900 640"></svg></div>
+    </div>
+    <div class="card spec" id="spec"></div>
+  </div>
+</section>
+
+<!-- ================= INTERCONNEXION ================= -->
+<section id="net" class="pane">
+  <div class="card">
+    <div class="cardhead"><h2>Chaîne de données · du signal brut à l'alerte</h2><span class="sub">cliquez un capteur pour le couper : la simulation et la qualité d'alerte suivent</span></div>
+    <div class="svgwrap"><svg id="netSvg" viewBox="0 0 1340 470"></svg></div>
+    <div id="netNote" class="netnote"></div>
+  </div>
+  <div class="netrow">
+    <div class="card">
+      <div class="cardhead"><h3>Matrice de dépendance · qui sert à quoi</h3><span class="sub">●● indispensable · ● contribue · ○ secours</span></div>
+      <div id="matrix"></div>
+    </div>
+    <div class="card synergy">
+      <div class="cardhead"><h3>Pourquoi ils doivent travailler ensemble</h3></div>
+      <div id="synergy"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script src="data.js"></script>
+<script src="sim.js"></script>
+<script src="draw.js"></script>
+<script src="views.js"></script>
+</body>
+</html>
