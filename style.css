@@ -12,7 +12,6 @@ body{background:var(--paper);color:var(--ink);font:14px/1.45 var(--body);padding
 button{font:inherit;cursor:pointer}
 .top{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;padding:22px 28px 0;border-bottom:2px solid var(--ink);background:var(--paper)}
 .brand{display:flex;gap:14px;align-items:center;padding-bottom:14px}
-.mark{width:46px;height:46px;border:2px solid var(--ink);display:grid;place-items:center;font:700 26px var(--display);background:var(--accent);color:#fff;box-shadow:4px 4px 0 var(--ink)}
 h1{font:600 26px/1 var(--display);letter-spacing:.06em;margin:0}
 h1 span{font-weight:400;letter-spacing:0;color:var(--ink2);font-size:17px}
 .brand p{margin:5px 0 0;color:var(--ink2);font-size:13px}
